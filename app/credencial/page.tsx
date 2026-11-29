@@ -337,8 +337,7 @@ export default function CredencialPage() {
               })}
             </div>
             {campo("naturalidade", "Naturalidade", { formatar: maiusculo })}
-            {campo("emissao", "Emissão", { type: "date", readOnly: true })}
-
+            {campo("emissao", "Emissão", { type: "date" })}            
             <div className="flex gap-3 pt-2">
               <button
                 type="button"
