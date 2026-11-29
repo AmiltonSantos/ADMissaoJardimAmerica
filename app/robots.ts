@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Páginas internas/administrativas fora dos buscadores
-      disallow: ["/api/", "/credencial", "/mapa"],
+      disallow: ["/api/", "/credencial", "/ficha-cadesgo", "/mapa"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

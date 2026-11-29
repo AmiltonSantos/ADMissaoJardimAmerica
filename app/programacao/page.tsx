@@ -220,7 +220,7 @@ const ProgramacaoPage = () => {
                   <h3 className="mb-2 text-lg font-bold text-black dark:text-white">
                     {culto.titulo}
                   </h3>
-                  <p className="mb-4 text-sm leading-relaxed text-body-color">
+                  <p className="mb-4 text-sm leading-relaxed text-body-color dark:text-body-color-dark">
                     {culto.descricao}
                   </p>
 

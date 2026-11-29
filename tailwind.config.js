@@ -3,6 +3,8 @@ module.exports = {
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
+    // Classes de cor definidas como dados (ex.: lib/programacao.ts)
+    "./lib/**/*.{js,ts,jsx,tsx}",
   ],
   darkMode: "class",
   theme: {

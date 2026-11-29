@@ -20,6 +20,11 @@ const nextConfig = {
         hostname: "img.youtube.com",
         port: "",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        port: "",
+      },
     ],
   },
 };
