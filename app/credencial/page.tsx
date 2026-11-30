@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import CortarFoto from "@/components/CortarFoto";
+import { mascaraCpf, mascaraData } from "@/lib/mascaras";
 
 const hoje = () => {
   const d = new Date();
@@ -26,23 +27,6 @@ const dadosIniciais = () => ({
 });
 
 const maiusculo = (valor: string) => valor.toUpperCase();
-
-// 00000000000 -> 000.000.000-00
-const mascaraCpf = (valor: string) =>
-  valor
-    .replace(/\D/g, "")
-    .slice(0, 11)
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-
-// 00000000 -> 00/00/0000
-const mascaraData = (valor: string) =>
-  valor
-    .replace(/\D/g, "")
-    .slice(0, 8)
-    .replace(/(\d{2})(\d)/, "$1/$2")
-    .replace(/(\d{2})(\d)/, "$1/$2");
 
 const padraoData = "(0[1-9]|[12]\\d|3[01])/(0[1-9]|1[0-2])/\\d{4}";
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { mascaraData } from "@/lib/mascaras";
 
 interface Props {
   value: string;
@@ -23,18 +24,11 @@ function brToISO(br: string): string | null {
   return `${y}-${m}-${d}`;
 }
 
-function maskDate(raw: string): string {
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  return digits
-    .replace(/(\d{2})(\d)/, "$1/$2")
-    .replace(/(\d{2})\/(\d{2})(\d)/, "$1/$2/$3");
-}
-
 export default function DatePicker({ value, onChange, label }: Props) {
   const [inputText, setInputText] = useState(() => isoToBR(value));
 
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const masked = maskDate(e.target.value);
+    const masked = mascaraData(e.target.value);
     setInputText(masked);
     const iso = brToISO(masked);
     onChange(iso ?? "");

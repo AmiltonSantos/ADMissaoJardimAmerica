@@ -1,6 +1,27 @@
-import { FormStep } from "../types";
+import { FormStep, Question } from "../types";
 import { estados } from "./estados";
 import { congregacoes } from "./congregacoes";
+
+// Cargos com data/local de consagração, em ordem hierárquica:
+// quem é PASTOR também informa as consagrações de diácono, presbítero e evangelista
+export const CONSAGRACOES = [
+  { cargo: "DIÁCONO", titulo: "Diácono", data: "dataDiacono", local: "localDiacono" },
+  { cargo: "PRESBÍTERO", titulo: "Presbítero", data: "dataPresbitero", local: "localPresbitero" },
+  { cargo: "EVANGELISTA", titulo: "Evangelista", data: "dataEvangelista", local: "localEvangelista" },
+  { cargo: "PASTOR", titulo: "Pastor", data: "dataPastor", local: "localPastor" },
+];
+
+/** Consagrações que o cargo escolhido deve informar (vazio para MEMBRO/COOPERADOR) */
+export const consagracoesDoCargo = (cargo: string) =>
+  CONSAGRACOES.slice(0, CONSAGRACOES.findIndex((c) => c.cargo === cargo) + 1);
+
+/** Ids de todos os campos de consagração, para saber quais dependem do cargo */
+export const camposConsagracao = new Set(CONSAGRACOES.flatMap((c) => [c.data, c.local]));
+
+const perguntasConsagracao: Question[] = CONSAGRACOES.flatMap((c) => [
+  { id: c.data, label: `Data há ${c.cargo}`, type: "date", required: false },
+  { id: c.local, label: `Local ${c.cargo}`, type: "text", required: false },
+]);
 
 export const steps: FormStep[] = [
   {
@@ -111,6 +132,7 @@ export const steps: FormStep[] = [
         required: true,
         options: ["MEMBRO", "COOPERADOR", "DIÁCONO", "PRESBÍTERO", "EVANGELISTA", "PASTOR"],
       },
+      ...perguntasConsagracao,
     ],
   },
 ];

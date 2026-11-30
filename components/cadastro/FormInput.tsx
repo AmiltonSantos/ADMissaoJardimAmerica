@@ -1,19 +1,8 @@
 import { Question, SelectOption } from "./types";
 import DatePicker from "./DatePicker";
+import { mascaraCep, mascaraCpf } from "@/lib/mascaras";
 
-function maskCpf(raw: string): string {
-  const d = raw.replace(/\D/g, "").slice(0, 11);
-  return d
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d)/, "$1.$2")
-    .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-}
-
-function maskCep(raw: string): string {
-  const d = raw.replace(/\D/g, "").slice(0, 8);
-  return d.replace(/(\d{5})(\d)/, "$1-$2");
-}
-
+// Formato próprio do /cadastro: (00) 0 0000-0000
 function maskPhone(raw: string): string {
   const d = raw.replace(/\D/g, "").slice(0, 11);
   return d
@@ -108,7 +97,7 @@ export default function FormInput({ field, value, onChange }: Props) {
 
   if (field.type === "cpf" || field.type === "cep" || field.type === "phone") {
     const mask =
-      field.type === "cpf" ? maskCpf : field.type === "cep" ? maskCep : maskPhone;
+      field.type === "cpf" ? mascaraCpf : field.type === "cep" ? mascaraCep : maskPhone;
     const placeholder =
       field.type === "cpf"
         ? "000.000.000-00"

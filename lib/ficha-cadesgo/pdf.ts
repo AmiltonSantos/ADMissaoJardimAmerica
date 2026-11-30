@@ -1,6 +1,6 @@
-import { PDFDocument, PDFFont, PDFImage, StandardFonts, rgb } from "pdf-lib";
-import { CAMPOS } from "./campos";
-import type { Membro } from "./excel";
+import { PDFDocument, PDFFont, PDFImage, PDFPage, StandardFonts, rgb } from "pdf-lib";
+import { CAMPOS, LOCAL_DATA, MARCAS } from "./campos";
+import { normalizarChave, type Membro } from "./excel";
 
 const FUNDO_URL = "/ficha-cadesgo/ficha.png";
 
@@ -40,26 +40,72 @@ function limpar(texto: string, fonte: PDFFont): string {
     .join("");
 }
 
-function desenharPagina(pdf: PDFDocument, fundo: PDFImage, fonte: PDFFont, membro: Membro) {
+// Escreve o texto na posição (px CSS), reduzindo a fonte para caber na largura
+function escrever(
+  pagina: PDFPage,
+  fonte: PDFFont,
+  bruto: string,
+  { top, left, largura }: { top: number; left: number; largura: number },
+  centralizar = false,
+) {
+  const texto = limpar(bruto, fonte);
+  if (!texto) return;
+
+  const larguraMax = largura * PX;
+  const larguraBase = fonte.widthOfTextAtSize(texto, FONTE);
+  const tamanho = Math.max(FONTE_MIN, Math.min(FONTE, (FONTE * larguraMax) / larguraBase));
+  const sobra = centralizar ? Math.max(0, larguraMax - fonte.widthOfTextAtSize(texto, tamanho)) / 2 : 0;
+
+  pagina.drawText(texto, {
+    x: left * PX + sobra,
+    y: ALTURA_PT - top * PX - BASE,
+    size: tamanho,
+    font: fonte,
+    color: rgb(0, 0, 0),
+    maxWidth: larguraMax,
+  });
+}
+
+function desenharPagina(
+  pdf: PDFDocument,
+  fundo: PDFImage,
+  fonte: PDFFont,
+  membro: Membro,
+  hoje: Date,
+) {
   const pagina = pdf.addPage([LARGURA_PT, ALTURA_PT]);
   pagina.drawImage(fundo, { x: 0, y: 0, width: LARGURA_PT, height: ALTURA_PT });
 
   for (const campo of CAMPOS) {
-    const texto = limpar(membro[campo.chave] ?? "", fonte);
-    if (!texto) continue;
+    const valor = membro[campo.chave] ?? "";
+    escrever(pagina, fonte, campo.formatar ? campo.formatar(valor) : valor, campo);
+  }
 
-    // Reduz a fonte para caber no espaço do campo
-    const larguraMax = campo.largura * PX;
-    const larguraBase = fonte.widthOfTextAtSize(texto, FONTE);
-    const tamanho = Math.max(FONTE_MIN, Math.min(FONTE, (FONTE * larguraMax) / larguraBase));
+  // Local e data: cidade do endereço + data em que a ficha foi gerada
+  const { top, ...riscos } = LOCAL_DATA;
+  const textos = {
+    cidade: membro.cidade ?? "",
+    dia: String(hoje.getDate()).padStart(2, "0"),
+    mes: hoje.toLocaleDateString("pt-BR", { month: "long" }).toUpperCase(),
+    ano: String(hoje.getFullYear()),
+  };
+  for (const [chave, risco] of Object.entries(riscos)) {
+    escrever(pagina, fonte, textos[chave as keyof typeof textos], { top, ...risco }, true);
+  }
 
-    pagina.drawText(texto, {
-      x: campo.left * PX,
-      y: ALTURA_PT - campo.top * PX - BASE,
-      size: tamanho,
+  // "X" centralizado no parêntese da opção marcada
+  const larguraX = fonte.widthOfTextAtSize("X", FONTE);
+  const alturaX = fonte.heightAtSize(FONTE, { descender: false });
+  for (const [chave, marcas] of Object.entries(MARCAS)) {
+    const valor = normalizarChave(membro[chave] ?? "");
+    const pos = valor && marcas.find((m) => normalizarChave(m.opcao) === valor);
+    if (!pos) continue;
+    pagina.drawText("X", {
+      x: pos.x * PX - larguraX / 2,
+      y: ALTURA_PT - pos.y * PX - alturaX / 2,
+      size: FONTE,
       font: fonte,
       color: rgb(0, 0, 0),
-      maxWidth: larguraMax,
     });
   }
 }
@@ -72,7 +118,8 @@ export async function gerarFichas(membros: Membro[]): Promise<Blob> {
   const fundo = await pdf.embedPng(await carregarFundo());
   const fonte = await pdf.embedFont(StandardFonts.HelveticaBold);
 
-  for (const membro of membros) desenharPagina(pdf, fundo, fonte, membro);
+  const hoje = new Date();
+  for (const membro of membros) desenharPagina(pdf, fundo, fonte, membro, hoje);
 
   const bytes = await pdf.save();
   return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });

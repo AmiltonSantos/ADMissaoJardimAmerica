@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { steps } from "./data/questions";
+import { camposConsagracao, consagracoesDoCargo, steps } from "./data/questions";
 import FormInput from "./FormInput";
 import { generatePdf, getPdfBlob } from "./generatePdf";
 import { DownloadIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
@@ -26,6 +26,7 @@ export default function Cadastro() {
 
   const { step, next, previous, reset, isFirstStep, isLastStep } = useMultiStep(steps.length);
   const currentStep = steps[step];
+  const consagracaoVisivel = new Set(consagracoesDoCargo(data.cargo).flatMap((c) => [c.data, c.local]));
   const isStepValid = currentStep.fields.every((f) => {
     if (f.id === "batismoEspSanto") return data.batizadoEspSanto === "NÃO" || data[f.id]?.trim();
     return !f.required || data[f.id]?.trim();
@@ -147,6 +148,11 @@ export default function Cadastro() {
           <div className="space-y-6">
             {currentStep.fields.map((field) => {
               if (field.id === "batismoEspSanto" && data.batizadoEspSanto !== "SIM") {
+                return null;
+              }
+
+              // Data/local de consagração só para o cargo escolhido e os anteriores a ele
+              if (camposConsagracao.has(field.id) && !consagracaoVisivel.has(field.id)) {
                 return null;
               }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { TDocumentDefinitions } from "pdfmake/interfaces";
+import { CONSAGRACOES, consagracoesDoCargo } from "./data/questions";
 
 type FormData = Record<string, string>;
 
@@ -91,6 +92,8 @@ async function buildDoc(formData: FormData) {
   const batismoEspSanto = formatDate(formData.batismoEspSanto ?? "");
   const isObreiro = (formData.obreiro ?? "").toUpperCase();
   const cargo = (formData.cargo ?? "").toUpperCase();
+  // Só imprime consagrações válidas para o cargo (ignora dados de um cargo maior escolhido antes)
+  const consagrados = new Set(consagracoesDoCargo(cargo).map((c) => c.cargo));
 
   const layoutTable = {
     hLineWidth: () => 0.5,
@@ -275,16 +278,21 @@ async function buildDoc(formData: FormData) {
                     margin: [9, 0, 0, 3],
                     columnGap: 0,
                   },
-                  ...(["Diácono", "Presbítero", "Evangelista", "Pastor"] as const).map((titulo) => ({
-                    columns: [
-                      { width: "25%", stack: [{ text: `Data há ${titulo}:`, fontSize: 10, margin: [0, 3, 2, 0] }] },
-                      { width: "27%", stack: [{ table: { widths: [80], heights: 12, body: [[{ text: "", fontSize: 10 }]] }, layout: layoutTable }] },
-                      { width: "8%", stack: [{ text: "Local:", fontSize: 10, margin: [0, 3, 2, 0] }] },
-                      { width: "44%", stack: [{ table: { widths: [149], heights: 12, body: [[{ text: "", fontSize: 10 }]] }, layout: layoutTable }] },
-                    ],
-                    margin: [9, 0, 0, 3],
-                    columnGap: 0,
-                  })),
+                  ...CONSAGRACOES.map((c) => {
+                    const preenche = consagrados.has(c.cargo);
+                    const data = preenche ? formatDate(formData[c.data] ?? "") : "";
+                    const local = preenche ? (formData[c.local] ?? "").toUpperCase().slice(0, 26) : "";
+                    return {
+                      columns: [
+                        { width: "25%", stack: [{ text: `Data há ${c.titulo}:`, fontSize: 10, margin: [0, 3, 2, 0] }] },
+                        { width: "27%", stack: [{ table: { widths: [80], heights: 12, body: [[{ text: data, fontSize: 10, bold: true }]] }, layout: layoutTable }] },
+                        { width: "8%", stack: [{ text: "Local:", fontSize: 10, margin: [0, 3, 2, 0] }] },
+                        { width: "44%", stack: [{ table: { widths: [149], heights: 12, body: [[{ text: local, fontSize: 10, bold: true }]] }, layout: layoutTable }] },
+                      ],
+                      margin: [9, 0, 0, 3],
+                      columnGap: 0,
+                    };
+                  }),
                   {
                     columns: [
                       { width: "36%", stack: [{ text: "Registro Campo Jd. América", fontSize: 10 }, { table: { widths: [123], heights: 12, body: [[{ text: "", fontSize: 10 }]] }, layout: layoutTable }] },
