@@ -4,27 +4,14 @@ import { useMemo, useRef, useState } from "react";
 import FormularioFicha from "@/components/FichaCadesgo/Formulario";
 import { COLUNAS } from "@/lib/ficha-cadesgo/campos";
 import type { Membro } from "@/lib/ficha-cadesgo/excel";
+import { semAcento } from "@/lib/texto";
+import { abrirBlob as abrirPdf, baixarBlob as baixarPdf } from "@/lib/arquivo";
 
 const inputClass =
   "block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark px-3 py-2 text-sm text-gray-700 dark:text-gray-300 focus:border-primary focus:outline-none";
 
-const semAcento = (valor: string) =>
-  valor.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-function abrirPdf(blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  window.open(url, "_blank");
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-function baixarPdf(blob: Blob, nome: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nome;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
+// Busca ignora acento e caixa
+const normalizarBusca = (valor: string) => semAcento(valor).toLowerCase();
 
 export default function FichaCadesgoPage() {
   const [arquivo, setArquivo] = useState<File | null>(null);
@@ -38,10 +25,10 @@ export default function FichaCadesgoPage() {
   const [formulario, setFormulario] = useState<number | "novo" | null>(null);
 
   const filtrados = useMemo(() => {
-    const termo = semAcento(busca.trim());
+    const termo = normalizarBusca(busca.trim());
     const lista = membros.map((membro, indice) => ({ membro, indice }));
     if (!termo) return lista;
-    return lista.filter(({ membro }) => semAcento(membro.nome).includes(termo));
+    return lista.filter(({ membro }) => normalizarBusca(membro.nome).includes(termo));
   }, [membros, busca]);
 
   async function onCarregar() {
@@ -130,7 +117,7 @@ export default function FichaCadesgoPage() {
   }
 
   return (
-    <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
+    <section className="relative z-10 overflow-hidden pt-6 pb-10 md:pt-8 md:pb-16">
       <div className="container">
         <div className="mx-auto max-w-2xl space-y-6">
           <form

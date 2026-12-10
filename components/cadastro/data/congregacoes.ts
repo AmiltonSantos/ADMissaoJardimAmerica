@@ -43,7 +43,7 @@ export const congregacoes = [
       { value: "FAIÇALVILLE" },
       { value: "PEDRO LUDOVICO" },
       { value: "VILA ROSA" },
-      { value: "SETOR DOS AFONSO" },
+      { value: "SETOR DOS AFONSOS" },
       { value: "RESIDENCIAL ELI FORTE" },
       { value: "JARDIM ATLÂNTICO" },
     ],
@@ -51,8 +51,8 @@ export const congregacoes = [
   {
     regional: "REGIONAL 05",
     options: [
-      { value: "JARDIM TDS SANTOS 2" },
-      { value: "JARDIM TODOS OS SANTOS 3" },
+      { value: "JARDIM TODOS OS SANTOS II" },
+      { value: "JARDIM TODOS OS SANTOS III" },
       { value: "PEDRO MIRANDA" },
       { value: "RIO ARAGUAIA" },
       { value: "FLOR DO YPÊ" },
@@ -81,7 +81,7 @@ export const congregacoes = [
   {
     regional: "REGIONAL 08",
     options: [
-      { value: "CROMINIA" },
+      { value: "CROMÍNIA" },
       { value: "ARAGOIÂNIA-GO" },
       { value: "HIDROLÂNDIA" },
     ],
@@ -89,8 +89,8 @@ export const congregacoes = [
   {
     regional: "REGIONAL 09",
     options: [
-      { value: "BOFINÓPOLIS-GO" },
-      { value: "SETOR JULIANA (BOFINÓPOLIS-GO)" },
+      { value: "BONFINÓPOLIS-GO" },
+      { value: "SETOR JULIANA (BONFINÓPOLIS-GO)" },
     ],
   },
   {

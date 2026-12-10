@@ -74,25 +74,25 @@ const Institucional = () => {
               sizes="(min-width: 992px) 50vw, 100vw"
               className="object-cover transition duration-500 group-hover:scale-105"
             />
-            <div className="absolute inset-0 bg-[#093060]/40 transition group-hover:bg-[#093060]/55" />
+            <div className="absolute inset-0 bg-marinho/40 transition group-hover:bg-marinho/55" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#1863dc] shadow-2xl ring-8 ring-white/25 transition group-hover:scale-110">
+              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-azul shadow-2xl ring-8 ring-white/25 transition group-hover:scale-110">
                 <svg width="20" height="22" viewBox="0 0 16 18" className="ml-1 fill-current">
                   <path d="M15.5 8.13397C16.1667 8.51888 16.1667 9.48112 15.5 9.86602L2 17.6603C1.33333 18.0452 0.499999 17.564 0.499999 16.7942L0.5 1.20577C0.5 0.43597 1.33333 -0.0451549 2 0.339745L15.5 8.13397Z" />
                 </svg>
               </span>
             </div>
-            <span className="absolute bottom-4 left-4 rounded-full bg-[#093060]/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white">
+            <span className="absolute bottom-4 left-4 rounded-full bg-marinho/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white">
               Vídeo Institucional
             </span>
           </a>
 
           {/* Texto */}
           <div>
-            <span className="mb-3 block text-sm font-bold uppercase tracking-[0.2em] text-[#1863dc]">
+            <span className="mb-3 block text-sm font-bold uppercase tracking-[0.2em] text-azul">
               Quem Somos
             </span>
-            <h2 className="mb-6 text-3xl font-extrabold leading-tight text-[#093060] dark:text-white md:text-4xl lg:text-[42px]">
+            <h2 className="mb-6 text-3xl font-extrabold leading-tight text-marinho dark:text-white md:text-4xl lg:text-[42px]">
               Vidas transformadas pelo poder do Espírito Santo
             </h2>
             <p className="mb-5 text-base leading-relaxed text-body-color md:text-lg">
@@ -106,7 +106,7 @@ const Institucional = () => {
             </p>
             <Link
               href="/location"
-              className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#1863dc] transition hover:gap-3"
+              className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-azul transition hover:gap-3"
             >
               Ver congregações no mapa
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -119,7 +119,7 @@ const Institucional = () => {
         {/* Contadores */}
         <div
           ref={ref}
-          className="mt-16 grid grid-cols-2 overflow-hidden rounded-2xl bg-[#093060] lg:grid-cols-4"
+          className="mt-16 grid grid-cols-2 overflow-hidden rounded-2xl bg-marinho lg:grid-cols-4"
         >
           {contadores.map((c, i) => (
             <div

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { camposConsagracao, consagracoesDoCargo, steps } from "./data/questions";
+import { camposConsagracao, cargosPara, consagracoesDoCargo, steps } from "./data/questions";
 import FormInput from "./FormInput";
 import { generatePdf, getPdfBlob } from "./generatePdf";
 import { DownloadIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
+import { abrirBlob } from "@/lib/arquivo";
 
 function useMultiStep(totalSteps: number) {
   const [step, setStep] = useState(0);
@@ -55,10 +56,7 @@ export default function Cadastro() {
     setError(null);
     try {
       const { blob } = await getPdfBlob(data);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-      // Libera a memória do blob depois que a aba carregou o PDF
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      abrirBlob(blob);
     } catch (err) {
       console.error("Erro ao abrir PDF:", err);
       setError("Erro ao abrir PDF. Verifique o console.");
@@ -156,16 +154,8 @@ export default function Cadastro() {
                 return null;
               }
 
-              let resolvedField = field;
-              if (field.id === "cargo") {
-                const isObreiro = data.obreiro === "Sim";
-                resolvedField = {
-                  ...field,
-                  options: isObreiro
-                    ? ["COOPERADOR", "DIÁCONO", "PRESBÍTERO", "EVANGELISTA", "PASTOR"]
-                    : ["MEMBRO"],
-                };
-              }
+              const resolvedField =
+                field.id === "cargo" ? { ...field, options: cargosPara(data.obreiro) } : field;
 
               return (
                 <FormInput

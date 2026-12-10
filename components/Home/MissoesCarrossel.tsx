@@ -20,7 +20,7 @@ const Seta = ({ direcao }: { direcao: "prev" | "next" }) => (
 );
 
 const botaoSeta =
-  "absolute top-1/2 z-10 flex h-[50px] w-10 -translate-y-1/2 items-center justify-center bg-black/90 text-white transition hover:bg-[#1863dc]";
+  "absolute top-1/2 z-10 flex h-[50px] w-10 -translate-y-1/2 items-center justify-center bg-black/90 text-white transition hover:bg-azul";
 
 /*
  * Medidas baseadas no adbelem.org.br (tela de 1912px):
@@ -40,7 +40,7 @@ const MissoesCarrossel = () => {
           Nossas Missões
           <span className="h-px w-8 bg-current" />
         </span>
-        <h2 className="text-3xl font-normal text-[#093060] dark:text-white md:text-4xl lg:text-[45px]">
+        <h2 className="text-3xl font-normal text-marinho dark:text-white md:text-4xl lg:text-[45px]">
           Nossa geração, nosso propósito
         </h2>
       </div>
@@ -106,7 +106,7 @@ const MissoesCarrossel = () => {
                   </h3>
                   <Link
                     href={m.href}
-                    className="rounded-md border border-white px-3 py-1.5 text-xs uppercase tracking-wider text-white transition hover:bg-white hover:text-[#093060]"
+                    className="rounded-md border border-white px-3 py-1.5 text-xs uppercase tracking-wider text-white transition hover:bg-white hover:text-marinho"
                   >
                     Saber mais
                   </Link>

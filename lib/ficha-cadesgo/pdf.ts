@@ -1,6 +1,7 @@
 import { PDFDocument, PDFFont, PDFImage, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { CAMPOS, LOCAL_DATA, MARCAS } from "./campos";
 import { normalizarChave, type Membro } from "./excel";
+import { semAcento } from "@/lib/texto";
 
 const FUNDO_URL = "/ficha-cadesgo/ficha.png";
 
@@ -127,9 +128,7 @@ export async function gerarFichas(membros: Membro[]): Promise<Blob> {
 
 export function nomeArquivo(nome: string): string {
   return (
-    nome
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
+    semAcento(nome)
       .replace(/[^a-zA-Z0-9]+/g, "_")
       .replace(/^_|_$/g, "") || "ficha"
   );

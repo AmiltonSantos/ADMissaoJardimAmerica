@@ -2,27 +2,17 @@
 
 import type { TDocumentDefinitions } from "pdfmake/interfaces";
 import { CONSAGRACOES, consagracoesDoCargo } from "./data/questions";
+import { mascaraCep, mascaraCpf, mascaraTelefone } from "@/lib/mascaras";
+import { dataIsoParaBr } from "@/lib/texto";
 
 type FormData = Record<string, string>;
 
-function formatDate(iso: string): string {
-  if (!iso) return "";
-  const [y, m, d] = iso.split("-");
-  return `${d}/${m}/${y}`;
-}
-
-function formatCpf(cpf: string): string {
-  return cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4").slice(0, 14);
-}
-
-function formatCep(cep: string): string {
-  return cep.replace(/^(\d{5})(\d{3})$/, "$1-$2").slice(0, 9);
-}
-
-function formatPhone(phone: string): string {
-  // Valor vem com máscara do input ("(11) 9 8765-4321"); normaliza pelos dígitos
-  return phone.replace(/\D/g, "").slice(0, 11).replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
-}
+// Máscaras compartilhadas: funcionam com valor cru ou já mascarado.
+// Telefone: o input usa "(62) 9 9999-9999"; no PDF sai "(62) 99999-9999" (fixo com 10 dígitos também formata)
+const formatDate = dataIsoParaBr;
+const formatCpf = mascaraCpf;
+const formatCep = mascaraCep;
+const formatPhone = mascaraTelefone;
 
 async function loadImageAsBase64(url: string): Promise<string | null> {
   try {

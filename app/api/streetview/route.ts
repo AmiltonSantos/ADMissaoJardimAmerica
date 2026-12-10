@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { filialPorId } from "@/lib/filiais";
 
+// Só serve fotos das congregações cadastradas: coordenada livre na URL
+// deixaria qualquer um gastar a cota da chave do Google Maps
 export async function GET(req: NextRequest) {
-  const lat = req.nextUrl.searchParams.get("lat");
-  const lng = req.nextUrl.searchParams.get("lng");
+  const filial = filialPorId(Number(req.nextUrl.searchParams.get("id")));
 
-  if (!lat || !lng) {
-    return new NextResponse("Missing lat/lng", { status: 400 });
+  if (!filial) {
+    return new NextResponse("Congregação não encontrada", { status: 404 });
   }
 
   const apiKey =
@@ -18,7 +20,7 @@ export async function GET(req: NextRequest) {
 
   const url =
     `https://maps.googleapis.com/maps/api/streetview` +
-    `?size=400x250&location=${lat},${lng}&fov=90&pitch=5&key=${apiKey}`;
+    `?size=400x250&location=${filial.lat},${filial.lng}&fov=90&pitch=5&key=${apiKey}`;
 
   const res = await fetch(url, {
     next: { revalidate: 86400 }, // cache 24h no servidor

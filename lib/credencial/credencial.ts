@@ -2,6 +2,7 @@ import path from "path";
 import sharp, { type OverlayOptions } from "sharp";
 import type { Registro } from "./types";
 import { registrarFontes } from "./fonts";
+import { semAcento } from "@/lib/texto";
 
 registrarFontes();
 
@@ -99,9 +100,7 @@ const CARGO_X_PADRAO = 440;
 // Normaliza o cargo (maiúsculas, sem acento e sem espaços nas pontas) para aceitar
 // variações da planilha como "Presbítero", "presbitero " ou "PRESBÍTERO".
 function cargoX(cargo: string): number {
-  const chave = (cargo ?? "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  const chave = semAcento(cargo ?? "")
     .trim()
     .toUpperCase();
   return CARGO_X[chave] ?? CARGO_X_PADRAO;

@@ -30,12 +30,10 @@ const coresCategorias: Record<Categoria, string> = {
   Ebd: "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400",
 };
 
+// Data em AAAA-MM-DD: dia, mês e dia da semana exibidos são calculados a partir dela
 const proximosEventos: {
   id: number;
-  dia: string;
-  mes: string;
-  ano: string;
-  diaSemana: string;
+  data: string;
   titulo: string;
   descricao: string;
   horario: string;
@@ -44,10 +42,7 @@ const proximosEventos: {
 }[] = [
   {
     id: 1,
-    dia: "20",
-    mes: "JUN",
-    ano: "2026",
-    diaSemana: "Sábado",
+    data: "2026-06-20",
     titulo: "Congresso USADEMIG",
     descricao: "Abertura do grande congresso de Senhoras do Campo, sendo 2 dias de festa.",
     horario: "18:00",
@@ -56,10 +51,7 @@ const proximosEventos: {
   },
   {
     id: 2,
-    dia: "21",
-    mes: "JUN",
-    ano: "2026",
-    diaSemana: "Domingo",
+    data: "2026-06-21",
     titulo: "Congresso USADEMIG",
     descricao: "2º noite de louvor, pregação e quebrantamento congresso da Usademig.",
     horario: "19:00",
@@ -68,10 +60,7 @@ const proximosEventos: {
   },
   {
     id: 3,
-    dia: "23",
-    mes: "JUN",
-    ano: "2026",
-    diaSemana: "Terça",
+    data: "2026-06-23",
     titulo: "Terça da Palavra",
     descricao: "Culto de ensino da Palavra de Deus.",
     horario: "19:30",
@@ -80,10 +69,7 @@ const proximosEventos: {
   },
   {
     id: 4,
-    dia: "25",
-    mes: "JUL",
-    ano: "2026",
-    diaSemana: "Quinta",
+    data: "2026-06-25",
     titulo: "Culto de Senhoras",
     descricao: "Um encontro especial para fortalecer e restaurar os casamentos em Cristo.",
     horario: "19:00",
@@ -92,10 +78,7 @@ const proximosEventos: {
   },
   {
     id: 5,
-    dia: "26",
-    mes: "JUL",
-    ano: "2026",
-    diaSemana: "Sexta",
+    data: "2026-06-26",
     titulo: "Vigília de Oração",
     descricao: "Uma noite de adoração e intercessão por Goiânia e pelas nossas congregações.",
     horario: "22:00",
@@ -104,22 +87,16 @@ const proximosEventos: {
   },
   {
     id: 6,
-    dia: "28",
-    mes: "JUL",
-    ano: "2026",
-    diaSemana: "Domingo",
+    data: "2026-06-28",
     titulo: "EBD - Escola Biblica Dominical",
     descricao: "Uma manhã de ensino e comunhão.",
     horario: "08:00",
     local: "A confirmar",
     categoria: "Ebd",
-  },  
+  },
   {
     id: 7,
-    dia: "28",
-    mes: "JUL",
-    ano: "2026",
-    diaSemana: "Domingo",
+    data: "2026-06-28",
     titulo: "Culto da Familia",
     descricao: "Encontro de fortalecimento para mulheres com palestra, louvor e comunhão.",
     horario: "18:00",
@@ -128,24 +105,24 @@ const proximosEventos: {
   },
   {
     id: 8,
-    dia: "30",
-    mes: "JUN",
-    ano: "2026",
-    diaSemana: "Terça",
+    data: "2026-06-30",
     titulo: "Terça da Palavra",
     descricao: "Culto de ensino da Palavra de Deus.",
     horario: "19:30",
     local: "Sede – Jardim América",
     categoria: "Terça",
-  }
+  },
 ];
 
 const MESES = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
-// "AAAA-MM-DD" do evento, para comparar/ordenar como texto
-function dataEvento(e: { dia: string; mes: string; ano: string }) {
-  const mes = String(MESES.indexOf(e.mes) + 1).padStart(2, "0");
-  return `${e.ano}-${mes}-${e.dia.padStart(2, "0")}`;
+// "2026-06-25" -> { dia: "25", mes: "JUN", ano: "2026", diaSemana: "Quinta" }
+function partesData(data: string) {
+  const [ano, mes, dia] = data.split("-");
+  // Meio-dia UTC: o dia da semana não muda com fuso horário
+  const diaSemana = DIAS_SEMANA[new Date(`${data}T12:00:00Z`).getUTCDay()];
+  return { dia, mes: MESES[Number(mes) - 1], ano, diaSemana };
 }
 
 // ─── Componentes ──────────────────────────────────────────────────────────────
@@ -168,8 +145,9 @@ const IconeLocal = () => (
 const ProgramacaoPage = () => {
   const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); // AAAA-MM-DD
   const eventos = proximosEventos
-    .filter((e) => dataEvento(e) >= hoje)
-    .sort((a, b) => dataEvento(a).localeCompare(dataEvento(b)));
+    .filter((e) => e.data >= hoje)
+    .sort((a, b) => a.data.localeCompare(b.data))
+    .map((e) => ({ ...e, ...partesData(e.data) }));
 
   return (
     <>
@@ -237,7 +215,7 @@ const ProgramacaoPage = () => {
       </section>
 
       {/* ── Próximos Eventos ── */}
-      <section className="bg-gray-50 py-16 dark:bg-[#1D2144] md:py-20">
+      <section className="bg-gray-50 py-16 dark:bg-dark-secao md:py-20">
         <div className="container">
           <div className="mb-10 text-center">
             <span className="mb-3 block text-sm font-semibold uppercase tracking-widest text-primary">

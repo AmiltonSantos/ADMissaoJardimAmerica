@@ -45,7 +45,7 @@ export const cultosSemana = [
   },
   {
     dia: "Quinta-feira",
-    diaCurto: "Qua",
+    diaCurto: "Qui",
     cultos: [
       {
         horario: "19:30",

@@ -7,13 +7,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cadastro" },
 };
 
-
-const ContactPage = () => {
-  return (
-    <>
-      <Cadastro />
-    </>
-  );
-};
-
-export default ContactPage;
+export default function CadastroPage() {
+  return <Cadastro />;
+}

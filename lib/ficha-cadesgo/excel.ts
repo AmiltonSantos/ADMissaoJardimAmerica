@@ -1,12 +1,11 @@
 import type { CellValue } from "exceljs";
+import { semAcento } from "@/lib/texto";
 
 export type Membro = Record<string, string>;
 
 // "Data Expedição " -> "data_expedicao" (aceita variações de acento, caixa e espaço)
 export function normalizarChave(valor: string): string {
-  return valor
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+  return semAcento(valor)
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")

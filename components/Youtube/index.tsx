@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import SectionTitle from "../Common/SectionTitle";
 import ModalVideo from "react-modal-video";
+import { REDES } from "@/lib/igreja";
 
 type VideoItem = {
   videoId: string;
@@ -79,12 +80,28 @@ const Youtube = () => {
                     </div>
 
                     <div className="bg-white p-4 text-center dark:bg-dark">
-                      <h3 className="line-clamp-2 text-base font-semibold">{video.title}</h3>
+                      <h3 className="line-clamp-2 text-base font-semibold text-black dark:text-white">{video.title}</h3>
                     </div>
                   </div>
                 </div>
               ))}
         </div>
+
+        {/* Feed indisponível: em vez de seção vazia, leva direto ao canal */}
+        {!loading && videos.length === 0 && (
+          <p className="text-center text-body-color">
+            Não foi possível carregar os vídeos agora.{" "}
+            <a
+              href={REDES.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary hover:underline"
+            >
+              Assista no nosso canal
+            </a>
+            .
+          </p>
+        )}
       </div>
 
       <ModalVideo

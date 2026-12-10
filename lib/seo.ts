@@ -1,6 +1,7 @@
 // Dados centrais de SEO do site (usados em metadata, sitemap e JSON-LD)
 
-import { REDES } from "./igreja";
+import { REDES, WHATSAPP } from "./igreja";
+import { filialPorId } from "./filiais";
 
 export const SITE_URL = "https://www.admissaojardimamerica.com.br";
 
@@ -30,11 +31,13 @@ const ENDERECO = {
   cidade: "Goiânia",
   estado: "GO",
   cep: "74255-130",
-  lat: -16.719597545737017,
-  lng: -49.29065610808544,
 };
 
-const TELEFONE = "+55-62-99449-7444";
+// Coordenadas da sede: mesma fonte do mapa
+const SEDE = filialPorId(1)!;
+
+// "5562994497444" -> "+55-62-99449-7444"
+const TELEFONE = WHATSAPP.replace(/^(\d{2})(\d{2})(\d{5})(\d{4})$/, "+$1-$2-$3-$4");
 
 
 // Schema.org "Church" para o Google entender nome, endereço, horários e redes
@@ -65,8 +68,8 @@ export const jsonLdIgreja = {
   },
   geo: {
     "@type": "GeoCoordinates",
-    latitude: ENDERECO.lat,
-    longitude: ENDERECO.lng,
+    latitude: SEDE.lat,
+    longitude: SEDE.lng,
   },
   areaServed: ["Jardim América", "Goiânia", "Goiás"],
   sameAs: Object.values(REDES),

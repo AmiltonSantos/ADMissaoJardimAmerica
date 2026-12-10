@@ -199,7 +199,7 @@ export default function SobrePage() {
                 Popular de Abastecimento e Lazer, Jardim América, na Rua C-1, em seguida 
                 os cultos passaram a ser dirigidos em um salão, alugado, na 
                 Avenida T-63 esquina da Rua C-159, Jardim América e, em definitivo, 
-                para o templo ainda em construção na Rua C-160 Qd 371 Lt 17./18 
+                para o templo ainda em construção na Rua C-160 Qd 371 Lt 17/18. 
                 Foram muitas lutas e provações, no entanto o trabalho foi 
                 confirmado pelo Senhor, e hoje, já conta com várias congregações
               </p>
@@ -218,7 +218,7 @@ export default function SobrePage() {
       </section>
 
       {/* ── Timeline ── */}
-      <section className="bg-gray-50 py-16 dark:bg-[#1D2144] md:py-24">
+      <section className="bg-gray-50 py-16 dark:bg-dark-secao md:py-24">
         <div className="container">
           <div className="mb-12 text-center">
             <span className="mb-3 block text-sm font-semibold uppercase tracking-widest text-primary">
@@ -320,7 +320,7 @@ export default function SobrePage() {
       </section>
 
       {/* ── Fundadores da AD ── */}
-      <section className="bg-gray-50 py-16 dark:bg-[#1D2144] md:py-20">
+      <section className="bg-gray-50 py-16 dark:bg-dark-secao md:py-20">
         <div className="container">
           <div className="mb-10 text-center">
             <span className="mb-3 block text-sm font-semibold uppercase tracking-widest text-primary">

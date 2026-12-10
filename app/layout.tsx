@@ -8,6 +8,8 @@ import { Providers } from "./providers";
 
 const inter = Inter({ subsets: ["latin"] });
 
+const ADSENSE_CLIENT = "ca-pub-7757764635037536";
+
 // Metadata padrão; cada página sobrescreve title/description com seu foco de SEO
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,6 +38,8 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
+  // Meta de verificação da conta AdSense
+  other: { "google-adsense-account": ADSENSE_CLIENT },
 };
 
 export default function RootLayout({
@@ -45,6 +49,14 @@ export default function RootLayout({
 }) {
   return (
     <html suppressHydrationWarning lang="pt-BR">
+      <head>
+        {/* Google AdSense: script puro no <head> (SSR) para o crawler validar o site em todas as rotas */}
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className={`bg-[#FCFCFC] dark:bg-black ${inter.className}`}>
         <Providers>
           <LayoutShell>{children}</LayoutShell>

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import Logo from "../Common/Logo";
 import ThemeToggler from "./ThemeToggler";
 import menuData from "./menuData";
 
@@ -41,20 +41,7 @@ const Header = () => {
         <div className="relative -mx-4 flex items-center justify-between">
           <div className="w-60 max-w-full px-4 xl:mr-12">
             <Link href="/" className="header-logo block w-full py-5 lg:py-3">
-              <Image
-                src="/images/logo/logo-2.svg"
-                alt="logo"
-                width={140}
-                height={30}
-                className="w-full dark:hidden"
-              />
-              <Image
-                src="/images/logo/logo.svg"
-                alt="logo"
-                width={140}
-                height={30}
-                className="hidden w-full dark:block"
-              />
+              <Logo />
             </Link>
           </div>
 
@@ -89,7 +76,7 @@ const Header = () => {
                 id="navbarCollapse"
                 className={`navbar absolute right-0 z-30 w-[250px] rounded border-[.5px] border-body-color/50 bg-white px-6 py-4 duration-300 dark:border-body-color/20 dark:bg-dark lg:visible lg:static lg:w-auto lg:border-none lg:!bg-transparent lg:p-0 lg:opacity-100 ${
                   navbarOpen
-                    ? "visibility top-full opacity-100"
+                    ? "visible top-full opacity-100"
                     : "invisible top-[120%] opacity-0"
                 }`}
               >

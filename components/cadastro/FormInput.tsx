@@ -1,5 +1,6 @@
-import { Question, SelectOption } from "./types";
+import { CongregacaoGroup, Question, SelectOption } from "./types";
 import DatePicker from "./DatePicker";
+import { inputClass, labelClass } from "./estilos";
 import { mascaraCep, mascaraCpf } from "@/lib/mascaras";
 
 // Formato próprio do /cadastro: (00) 0 0000-0000
@@ -9,11 +10,6 @@ function maskPhone(raw: string): string {
     .replace(/(\d{2})(\d)/, "($1) $2")
     .replace(/(\d{1})(\d{4})(\d)/, "$1 $2-$3");
 }
-
-const inputClass =
-  "w-full border border-gray-200 dark:border-gray-600 rounded-xl p-4 mt-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition";
-
-const labelClass = "block text-sm font-medium text-gray-700 dark:text-white mb-1";
 
 interface Props {
   field: Question;
@@ -81,9 +77,9 @@ export default function FormInput({ field, value, onChange }: Props) {
           className={inputClass}
         >
           <option value="">Selecione uma congregação</option>
-          {(field.options as any[]).map((grupo) => (
+          {(field.options as CongregacaoGroup[]).map((grupo) => (
             <optgroup key={grupo.regional} label={grupo.regional}>
-              {grupo.options.map((item: any) => (
+              {grupo.options.map((item) => (
                 <option key={item.value} value={item.value}>
                   {item.value}
                 </option>

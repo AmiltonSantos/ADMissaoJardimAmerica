@@ -44,6 +44,15 @@ module.exports = {
         "body-color-dark": "#959CB1",
         "gray-dark": "#1E232E",
         stroke: "#E3E8EF",
+        // Identidade da igreja (home)
+        marinho: "#093060",
+        azul: {
+          DEFAULT: "#1863dc",
+          claro: "#5b9bff",
+          escuro: "#0056a7",
+        },
+        // Fundo das seções alternadas no tema escuro
+        "dark-secao": "#1D2144",
       },
 
       boxShadow: {

@@ -3,17 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import CortarFoto from "@/components/CortarFoto";
 import { mascaraCpf, mascaraData } from "@/lib/mascaras";
+import { CARGOS as cargos } from "@/lib/cargos";
+import { abrirBlob } from "@/lib/arquivo";
+import { dataIsoParaBr as formatarData } from "@/lib/texto";
 
 const hoje = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-// yyyy-mm-dd (input date) -> dd/mm/yyyy (mesmo formato lido da planilha)
-const formatarData = (valor: string) => {
-  if (!valor) return "";
-  const [ano, mes, dia] = valor.split("-");
-  return `${dia}/${mes}/${ano}`;
 };
 
 const dadosIniciais = () => ({
@@ -29,11 +25,6 @@ const dadosIniciais = () => ({
 const maiusculo = (valor: string) => valor.toUpperCase();
 
 const padraoData = "(0[1-9]|[12]\\d|3[01])/(0[1-9]|1[0-2])/\\d{4}";
-
-// Senha mockada para liberar a geração do PDF (validação apenas no navegador)
-const SENHA = "admissaojardimamerica";
-
-const cargos = ["MEMBRO", "COOPERADOR", "DIÁCONO", "PRESBÍTERO", "EVANGELISTA", "PASTOR"];
 
 const inputClass =
   "block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark px-3 py-2 text-sm text-gray-700 dark:text-gray-300 focus:border-primary focus:outline-none";
@@ -84,17 +75,15 @@ export default function CredencialPage() {
     setSenhaAberta(true);
   }
 
+  // A senha é conferida pela API (/api/credencial), não no navegador
   function onConfirmarSenha() {
-    if (senha !== SENHA) {
-      setErroSenha("Senha incorreta");
-      return;
-    }
     setSenhaAberta(false);
-    gerarPdf();
+    gerarPdf(senha);
   }
 
-  async function gerarPdf() {
+  async function gerarPdf(senhaDigitada: string) {
     const formData = new FormData();
+    formData.append("senha", senhaDigitada);
 
     // Formulário preenchido tem prioridade sobre a planilha
     if (formPreenchido) {
@@ -118,15 +107,18 @@ export default function CredencialPage() {
         body: formData,
       });
 
+      if (res.status === 401) {
+        setErroSenha("Senha incorreta");
+        setSenhaAberta(true);
+        return;
+      }
+
       if (!res.ok) {
         const { erro } = await res.json().catch(() => ({ erro: "Falha ao gerar PDF" }));
         throw new Error(erro ?? "Falha ao gerar PDF");
       }
 
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      abrirBlob(await res.blob());
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro inesperado");
     } finally {
@@ -184,7 +176,7 @@ export default function CredencialPage() {
   );
 
   return (
-    <section className="relative z-10 overflow-hidden pt-36 pb-16 md:pb-20 lg:pt-[180px] lg:pb-28">
+    <section className="relative z-10 overflow-hidden pt-6 pb-10 md:pt-8 md:pb-16">
       <div className="container">
         <div className="max-w-md mx-auto">
           <form
@@ -200,7 +192,7 @@ export default function CredencialPage() {
               <input
                 ref={excelRef}
                 type="file"
-                accept=".xlsx,.xls"
+                accept=".xlsx"
                 onChange={(e) => onEscolherExcel(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm text-gray-700 dark:text-gray-300 file:mr-4 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-white file:cursor-pointer"
               />
@@ -321,7 +313,7 @@ export default function CredencialPage() {
               })}
             </div>
             {campo("naturalidade", "Naturalidade", { formatar: maiusculo })}
-            {campo("emissao", "Emissão", { type: "date" })}            
+            {campo("emissao", "Emissão", { type: "date" })}
             <div className="flex gap-3 pt-2">
               <button
                 type="button"

@@ -9,13 +9,14 @@ type VideoItem = {
   thumb: string;
 };
 
+// &amp; por último: senão "&amp;lt;" vira "<" (decodificação dupla)
 function decodeXml(str: string) {
   return str
-    .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
 // "CULTO DE ENSINO  - 03/11/2026 - AD Missão." → "culto de ensino - 03/11/2026 - ad missão"
@@ -43,6 +44,20 @@ async function resolveChannelId(handle: string): Promise<string | null> {
   }
 }
 
+// XML do feed RSS do YouTube, ou null se falhar / não tiver vídeos
+async function buscarFeed(parametro: string): Promise<string | null> {
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?${parametro}`, {
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const xml = await res.text();
+    return xml.includes("<entry>") ? xml : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET() {
   const channelId =
     process.env.YOUTUBE_CHANNEL_ID ||
@@ -53,16 +68,17 @@ export async function GET() {
   }
 
   try {
-    const res = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-      { next: { revalidate: 3600 } },
-    );
+    // Só as transmissões ao vivo (cultos): playlist automática "UULV" + ID do canal sem o "UC".
+    // O feed geral do canal mistura Shorts e enchia a lista com cortes curtos.
+    // Se a playlist falhar ou vier vazia, usa o feed geral como reserva.
+    const xml =
+      (await buscarFeed(`playlist_id=UULV${channelId.slice(2)}`)) ??
+      (await buscarFeed(`channel_id=${channelId}`));
 
-    if (!res.ok) {
+    if (!xml) {
       return NextResponse.json({ videos: [] });
     }
 
-    const xml = await res.text();
     const entries = Array.from(xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g));
 
     const todos: VideoItem[] = entries.map((match) => {

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { REDES, WHATSAPP } from "@/lib/igreja";
 
 export const metadata: Metadata = {
   title: "Links Oficiais",
@@ -9,15 +10,15 @@ export const metadata: Metadata = {
 };
 
 const links = [
-  { titulo: "YOUTUBE - AD MISSÃO JARDIM AMÉRICA", url: "https://www.youtube.com/@admissaojardimamerica", imagem: "youtube.jpg" },
-  { titulo: "INSTAGRAM - OFICIAL", url: "https://www.instagram.com/admissaojardimamerica/", imagem: "instagram-oficial.jpg" },
+  { titulo: "YOUTUBE - AD MISSÃO JARDIM AMÉRICA", url: REDES.youtube, imagem: "youtube.jpg" },
+  { titulo: "INSTAGRAM - OFICIAL", url: REDES.instagram, imagem: "instagram-oficial.jpg" },
   { titulo: "INSTAGRAM - CASA EDIFICADA", url: "https://www.instagram.com/casa.edificadaa", imagem: "casa-edificada.jpg" },
   { titulo: "INSTAGRAM - SEMADMIG - MISSÕES", url: "https://www.instagram.com/semadmig/", imagem: "semadmig.jpg" },
   { titulo: "INSTAGRAM - UMADEM - JOVENS", url: "https://www.instagram.com/umademgoiania/", imagem: "umadem.jpg" },
   { titulo: "INSTAGRAM - USADEMIG - SENHORAS", url: "https://www.instagram.com/usademig/", imagem: "usademig.jpg" },
   { titulo: "INSTAGRAM - UAADMIG - ADOLESCENTES", url: "https://www.instagram.com/adteensgoiania/", imagem: "uaadmig.jpg" },
   { titulo: "COMO CHEGAR", url: "https://maps.app.goo.gl/FdgKszV1VakAP1KR9", imagem: "como-chegar.png" },
-  { titulo: "WHATSAPP SECRETARIA", url: "https://wa.me/5562994497444", imagem: "whatsapp.png" },
+  { titulo: "WHATSAPP SECRETARIA", url: `https://wa.me/${WHATSAPP}`, imagem: "whatsapp.png" },
 ];
 
 export default function BioPage() {

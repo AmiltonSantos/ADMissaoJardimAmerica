@@ -136,7 +136,7 @@ const OfertarPage = () => {
       </section>
 
       {/* ── Tipos de Oferta ── */}
-      <section className="bg-gray-50 py-16 dark:bg-[#1D2144] md:py-20">
+      <section className="bg-gray-50 py-16 dark:bg-dark-secao md:py-20">
         <div className="container">
           <div className="mb-10 text-center">
             <span className="mb-3 block text-sm font-semibold uppercase tracking-widest text-primary">

@@ -1,6 +1,7 @@
 import { FormStep, Question } from "../types";
 import { estados } from "./estados";
 import { congregacoes } from "./congregacoes";
+import { CARGOS, CARGOS_OBREIRO } from "@/lib/cargos";
 
 // Cargos com data/local de consagração, em ordem hierárquica:
 // quem é PASTOR também informa as consagrações de diácono, presbítero e evangelista
@@ -16,6 +17,9 @@ export const consagracoesDoCargo = (cargo: string) =>
   CONSAGRACOES.slice(0, CONSAGRACOES.findIndex((c) => c.cargo === cargo) + 1);
 
 /** Ids de todos os campos de consagração, para saber quais dependem do cargo */
+/** Opções de cargo conforme a resposta "É obreiro?" */
+export const cargosPara = (obreiro: string) => (obreiro === "Sim" ? CARGOS_OBREIRO : ["MEMBRO"]);
+
 export const camposConsagracao = new Set(CONSAGRACOES.flatMap((c) => [c.data, c.local]));
 
 const perguntasConsagracao: Question[] = CONSAGRACOES.flatMap((c) => [
@@ -130,7 +134,7 @@ export const steps: FormStep[] = [
         label: "Cargo?",
         type: "select",
         required: true,
-        options: ["MEMBRO", "COOPERADOR", "DIÁCONO", "PRESBÍTERO", "EVANGELISTA", "PASTOR"],
+        options: CARGOS,
       },
       ...perguntasConsagracao,
     ],
