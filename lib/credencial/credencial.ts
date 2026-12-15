@@ -94,13 +94,13 @@ const CARGO_X: Record<string, number> = {
   PASTOR: 440,
   COOPERADOR: 380,
   PRESBITERO: 400,
-  "EVANGELISTA AUTORIZADO": 380,
+  "EVANGELISTA AUTORIZADO": 298,
 };
 const CARGO_X_PADRAO = 440;
 
 // Tamanho da fonte do cargo por tipo (cargos longos precisam de fonte menor para caber)
 const CARGO_FONTE: Record<string, number> = {
-  "EVANGELISTA AUTORIZADO": 36,
+  "EVANGELISTA AUTORIZADO": 42,
 };
 const CARGO_FONTE_PADRAO = 62;
 
