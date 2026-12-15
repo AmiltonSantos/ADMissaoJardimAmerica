@@ -94,16 +94,31 @@ const CARGO_X: Record<string, number> = {
   PASTOR: 440,
   COOPERADOR: 380,
   PRESBITERO: 400,
+  "EVANGELISTA AUTORIZADO": 380,
 };
 const CARGO_X_PADRAO = 440;
 
-// Normaliza o cargo (maiúsculas, sem acento e sem espaços nas pontas) para aceitar
+// Tamanho da fonte do cargo por tipo (cargos longos precisam de fonte menor para caber)
+const CARGO_FONTE: Record<string, number> = {
+  "EVANGELISTA AUTORIZADO": 36,
+};
+const CARGO_FONTE_PADRAO = 62;
+
+// Normaliza o cargo (maiúsculas, sem acento e sem espaços extras) para aceitar
 // variações da planilha como "Presbítero", "presbitero " ou "PRESBÍTERO".
-function cargoX(cargo: string): number {
-  const chave = semAcento(cargo ?? "")
+function chaveCargo(cargo: string): string {
+  return semAcento(cargo ?? "")
     .trim()
+    .replace(/\s+/g, " ")
     .toUpperCase();
-  return CARGO_X[chave] ?? CARGO_X_PADRAO;
+}
+
+function cargoX(cargo: string): number {
+  return CARGO_X[chaveCargo(cargo)] ?? CARGO_X_PADRAO;
+}
+
+function cargoFonte(cargo: string): number {
+  return CARGO_FONTE[chaveCargo(cargo)] ?? CARGO_FONTE_PADRAO;
 }
 
 export async function gerarFrente(dados: Registro, fotoBuffer?: Buffer | null): Promise<Buffer> {
@@ -119,7 +134,7 @@ export async function gerarFrente(dados: Registro, fotoBuffer?: Buffer | null): 
       .cargo { fill:white; font-size:62px; font-family:'Arial Black', sans-serif; }
     </style>
     ${await svgNome(dados.nome)}
-    <text x="${cargoX(dados.cargo)}" y="505" class="cargo" filter="url(#sombra)">${esc(dados.cargo)}</text>
+    <text x="${cargoX(dados.cargo)}" y="505" class="cargo" style="font-size:${cargoFonte(dados.cargo)}px" filter="url(#sombra)">${esc(dados.cargo)}</text>
   </svg>`;
 
   const composites: OverlayOptions[] = [];
