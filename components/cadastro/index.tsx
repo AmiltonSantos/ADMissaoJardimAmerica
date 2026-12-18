@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { camposConsagracao, cargosPara, consagracoesDoCargo, steps } from "./data/questions";
 import FormInput from "./FormInput";
 import { generatePdf, getPdfBlob } from "./generatePdf";
-import { DownloadIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react";
+import { CheckIcon, DownloadIcon, ExternalLinkIcon, FileTextIcon, LoaderIcon, RotateCwIcon } from "lucide-react";
 import { abrirBlob } from "@/lib/arquivo";
 
 function useMultiStep(totalSteps: number) {
@@ -24,6 +24,12 @@ export default function Cadastro() {
   const [completed, setCompleted] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [salvamento, setSalvamento] = useState<"salvando" | "salvo" | "erro" | null>(null);
+  // Dados do último envio com sucesso: evita linha duplicada ao voltar e finalizar de novo
+  const ultimoSalvo = useRef<string | null>(null);
+  const emAndamento = useRef<string | null>(null);
+  // Incrementa em "Novo Cadastro": respostas atrasadas do cadastro anterior são ignoradas
+  const geracaoCadastro = useRef(0);
 
   const { step, next, previous, reset, isFirstStep, isLastStep } = useMultiStep(steps.length);
   const currentStep = steps[step];
@@ -33,9 +39,67 @@ export default function Cadastro() {
     return !f.required || data[f.id]?.trim();
   });
 
+  /** Só os campos visíveis: descarta consagrações de outro cargo e batismo no ES quando "NÃO" */
+  function dadosParaSalvar() {
+    const visiveis = new Set(consagracoesDoCargo(data.cargo).flatMap((c) => [c.data, c.local]));
+    const limpo: Record<string, string> = {};
+    for (const [campo, valor] of Object.entries(data)) {
+      if (camposConsagracao.has(campo) && !visiveis.has(campo)) continue;
+      if (campo === "batismoEspSanto" && data.batizadoEspSanto !== "SIM") continue;
+      limpo[campo] = valor;
+    }
+    return limpo;
+  }
+
+  async function salvarNaPlanilha() {
+    const corpo = JSON.stringify(dadosParaSalvar());
+    if (corpo === ultimoSalvo.current) {
+      setSalvamento("salvo");
+      return;
+    }
+    // Mesmo envio ainda em andamento (ex.: Voltar + Finalizar rápido): não duplica a linha
+    if (corpo === emAndamento.current) {
+      setSalvamento("salvando");
+      return;
+    }
+    const geracao = geracaoCadastro.current;
+    emAndamento.current = corpo;
+    setSalvamento("salvando");
+    try {
+      const resp = await fetch("/api/cadastro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: corpo,
+      });
+      const resultado = await resp.json().catch(() => null);
+      if (!resp.ok || !resultado?.success) throw new Error(resultado?.error || `HTTP ${resp.status}`);
+      if (geracao !== geracaoCadastro.current) return; // usuário já iniciou um novo cadastro
+      ultimoSalvo.current = corpo;
+      setSalvamento("salvo");
+    } catch (err) {
+      console.error("Erro ao salvar cadastro:", err);
+      if (geracao === geracaoCadastro.current) setSalvamento("erro");
+    } finally {
+      if (emAndamento.current === corpo) emAndamento.current = null;
+    }
+  }
+
+  function novoCadastro() {
+    geracaoCadastro.current += 1;
+    ultimoSalvo.current = null;
+    emAndamento.current = null;
+    setCompleted(false);
+    setData({});
+    setError(null);
+    setSalvamento(null);
+    reset();
+  }
+
   function handleNext() {
-    if (isLastStep) setCompleted(true);
-    else next();
+    if (isLastStep) {
+      setCompleted(true);
+      salvarNaPlanilha(); // em segundo plano: a tela de conclusão abre sem esperar
+    } else next();
   }
 
   async function handleDownload() {
@@ -77,6 +141,27 @@ export default function Cadastro() {
               <h2 className="text-2xl font-bold text-dark dark:text-white">Cadastro concluído!</h2>
               <p className="text-body-color mt-1">Clique abaixo para baixar a ficha em PDF.</p>
             </div>
+            {salvamento === "salvando" && (
+              <p className="text-body-color text-sm flex items-center gap-2">
+                <LoaderIcon className="w-4 h-4 animate-spin" /> Enviando cadastro...
+              </p>
+            )}
+            {salvamento === "salvo" && (
+              <p className="text-green-600 text-sm flex items-center gap-2">
+                <CheckIcon className="w-4 h-4" /> Cadastro enviado com sucesso
+              </p>
+            )}
+            {salvamento === "erro" && (
+              <div className="text-red-500 text-sm flex flex-col items-center gap-2 text-center">
+                <p>Não foi possível enviar o cadastro.</p>
+                <button
+                  onClick={salvarNaPlanilha}
+                  className="flex items-center gap-1 font-medium underline hover:no-underline"
+                >
+                  <RotateCwIcon className="w-4 h-4" /> Tentar novamente
+                </button>
+              </div>
+            )}
             {error && <p className="text-red-500 text-sm text-center">{error}</p>}
             <button
               onClick={handleDownload}
@@ -97,14 +182,14 @@ export default function Cadastro() {
             <div className="flex w-full gap-3">
               {/* Volta ao último passo mantendo os dados preenchidos */}
               <button
-                onClick={() => { setCompleted(false); setError(null); }}
+                onClick={() => { setCompleted(false); setError(null); setSalvamento(null); }}
                 disabled={generating}
                 className="flex-1 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-white rounded-xl py-4 font-medium disabled:opacity-50 hover:bg-gray-50 dark:hover:bg-white/5 transition"
               >
                 Voltar
               </button>
               <button
-                onClick={() => { setCompleted(false); setData({}); setError(null); reset(); }}
+                onClick={novoCadastro}
                 disabled={generating}
                 className="flex-1 border border-primary text-primary rounded-xl py-4 font-medium disabled:opacity-50 hover:bg-primary/5 transition"
               >
